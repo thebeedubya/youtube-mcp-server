@@ -1,0 +1,66 @@
+{
+  "project": "youtube-transcript-mcp-server",
+  "version": "2.0.0",
+  "status": "production-ready",
+  "generated": "2026-02-17",
+  "purpose": "MCP server that extracts YouTube video transcripts for AI assistant consumption. Enables Claude to 'watch' and analyze video content, including age-restricted videos.",
+  "tools": [
+    {
+      "name": "get_transcript",
+      "description": "Extract raw transcript from a YouTube video with optional timestamps",
+      "params": ["url (required)", "language (optional, default: en)", "include_timestamps (optional, default: false)"]
+    },
+    {
+      "name": "get_transcript_with_summary_prompt",
+      "description": "Extract transcript packaged with analysis instructions for Claude",
+      "params": ["url (required)", "language (optional, default: en)", "focus (optional)"]
+    },
+    {
+      "name": "list_available_transcripts",
+      "description": "List available transcript languages for a video",
+      "params": ["url (required)"]
+    }
+  ],
+  "backends": [
+    {
+      "name": "youtube-transcript-api",
+      "role": "primary",
+      "version": ">=0.6.1",
+      "handles": "Non-age-restricted videos",
+      "auth_required": false
+    },
+    {
+      "name": "yt-dlp",
+      "role": "fallback",
+      "version": ">=2025.5.22",
+      "handles": "Age-restricted videos",
+      "auth_required": true,
+      "auth_method": "Browser cookie extraction via Python API (cookiesfrombrowser)",
+      "key_flag": "ignore_no_formats_error=True (bypasses video format resolution failures)"
+    }
+  ],
+  "metrics": {
+    "test_count": 51,
+    "test_pass_rate": "100%",
+    "e2e_verified": true,
+    "e2e_tests": [
+      {"video": "dQw4w9WgXcQ", "type": "normal", "segments": 61, "backend": "youtube-transcript-api"},
+      {"video": "OZ19WRTu6Ys", "type": "age-restricted", "segments": 712, "backend": "yt-dlp"}
+    ],
+    "external_api_keys_required": 0,
+    "source_files": ["server.py", "ytdlp_fallback.py"],
+    "test_files": ["tests/test_server.py", "tests/test_vtt_parser.py", "tests/test_ytdlp_fallback.py"]
+  },
+  "limitations": [
+    "Age-restricted fallback requires a logged-in browser on the same machine",
+    "Not suitable for cloud/serverless deployment (cookie auth is local-only)",
+    "Auto-generated captions may contain transcription errors",
+    "youtube-transcript-api cookie auth is broken upstream with no fix ETA"
+  ],
+  "tech_stack": {
+    "language": "Python 3.10+",
+    "framework": "mcp[cli] (FastMCP)",
+    "primary_library": "youtube-transcript-api",
+    "fallback_library": "yt-dlp (Python API)"
+  }
+}

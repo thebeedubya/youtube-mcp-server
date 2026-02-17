@@ -1,0 +1,68 @@
+{
+  "project": "youtube-transcript-mcp-server",
+  "generated": "2026-02-17",
+  "phases": [
+    {
+      "phase": 1,
+      "name": "yt-dlp Fallback",
+      "status": "completed",
+      "description": "Add automatic yt-dlp fallback for age-restricted YouTube videos that youtube-transcript-api cannot access.",
+      "problem": "youtube-transcript-api v1.2.4 raises AgeRestricted for age-gated videos. Cookie auth is broken upstream with no fix timeline.",
+      "solution": "ytdlp_fallback.py module uses yt-dlp Python API (import yt_dlp) with ignore_no_formats_error=True and browser cookie auth to download VTT subtitles, then parses them with a full cleanup pipeline.",
+      "key_discovery": "The subprocess CLI approach failed because yt-dlp exits non-zero when video format resolution fails (YouTube n-parameter challenge), preventing VTT files from being written even though subtitle downloads succeed. The Python API with ignore_no_formats_error=True was the solution.",
+      "changes": [
+        {"file": "ytdlp_fallback.py", "action": "created", "description": "yt-dlp Python API integration and VTT parser with full cleanup pipeline"},
+        {"file": "server.py", "action": "modified", "description": "Added AgeRestricted catch triggering fallback"},
+        {"file": "requirements.txt", "action": "modified", "description": "Added yt-dlp>=2025.5.22"},
+        {"file": "tests/", "action": "created", "description": "51 unit tests covering parsing, fallback, error handling"}
+      ],
+      "acceptance_criteria": [
+        {"criterion": "Non-age-restricted videos still use fast primary path", "met": true},
+        {"criterion": "Age-restricted videos automatically fall back to yt-dlp", "met": true},
+        {"criterion": "VTT parsing handles all auto-generated subtitle quirks", "met": true},
+        {"criterion": "Graceful errors when yt-dlp is not installed", "met": true},
+        {"criterion": "All 51 tests pass", "met": true},
+        {"criterion": "E2E verified on real normal + age-restricted videos", "met": true}
+      ]
+    },
+    {
+      "phase": 2,
+      "name": "Future Enhancements",
+      "status": "planned",
+      "items": [
+        {
+          "id": "2a",
+          "name": "Cookie file support",
+          "description": "Allow passing a cookies.txt file path for headless/server deployments",
+          "priority": "medium"
+        },
+        {
+          "id": "2b",
+          "name": "Whisper fallback",
+          "description": "Download audio via yt-dlp and transcribe with Whisper for videos with no captions",
+          "priority": "low"
+        },
+        {
+          "id": "2c",
+          "name": "Caching layer",
+          "description": "Cache transcripts locally keyed by (video_id, language) with 24h TTL",
+          "priority": "medium"
+        },
+        {
+          "id": "2d",
+          "name": "Monitor upstream fix",
+          "description": "Watch youtube-transcript-api releases for cookie auth re-enablement",
+          "priority": "low"
+        }
+      ]
+    }
+  ],
+  "alternatives_evaluated": [
+    {"approach": "yt-dlp Python API", "verdict": "selected", "reason": "ignore_no_formats_error=True solves the format resolution blocker that kills subprocess approach"},
+    {"approach": "yt-dlp subprocess", "verdict": "attempted, failed", "reason": "Non-zero exit code on format errors prevents VTT file from being written to disk"},
+    {"approach": "Playwright browser automation", "verdict": "rejected", "reason": "Too slow, fragile DOM selectors, heavy dependency (~150MB)"},
+    {"approach": "YouTube Data API v3", "verdict": "rejected", "reason": "Cannot download captions for third-party videos (owner-only)"},
+    {"approach": "pytube", "verdict": "rejected", "reason": "Unmaintained since 2023, age-restriction support broken"},
+    {"approach": "Direct innertube API", "verdict": "rejected", "reason": "Would be reimplementing youtube-transcript-api without stability guarantees"}
+  ]
+}

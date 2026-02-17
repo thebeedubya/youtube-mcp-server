@@ -1,0 +1,100 @@
+{
+  "project": "youtube-transcript-mcp-server",
+  "generated": "2026-02-17",
+  "components": [
+    {
+      "name": "server.py",
+      "role": "MCP server entry point and tool definitions",
+      "responsibilities": [
+        "Registers MCP tools via FastMCP decorator",
+        "Extracts video IDs from various YouTube URL formats",
+        "Orchestrates transcript fetching with automatic fallback on AgeRestricted",
+        "Formats output as markdown for client consumption"
+      ],
+      "dependencies": ["mcp", "youtube-transcript-api", "ytdlp_fallback"],
+      "key_functions": [
+        "extract_video_id(url_or_id) -> video_id",
+        "format_timestamp(seconds) -> str",
+        "fetch_transcript(video_id, language) -> dict",
+        "get_transcript() -- MCP tool",
+        "get_transcript_with_summary_prompt() -- MCP tool",
+        "list_available_transcripts() -- MCP tool"
+      ]
+    },
+    {
+      "name": "ytdlp_fallback.py",
+      "role": "Age-restricted video fallback via yt-dlp Python API",
+      "responsibilities": [
+        "Uses yt_dlp.YoutubeDL Python API with ignore_no_formats_error=True",
+        "Passes cookiesfrombrowser for browser cookie authentication",
+        "Parses WebVTT format into transcript segments with full cleanup pipeline",
+        "Deduplicates overlapping auto-generated subtitle cues",
+        "Returns data in same format as primary backend"
+      ],
+      "dependencies": ["yt-dlp (Python package)"],
+      "key_functions": [
+        "parse_vtt(vtt_content) -> list[dict]",
+        "fetch_transcript_ytdlp(video_id, language, cookies_from_browser) -> dict",
+        "_deduplicate_segments(segments) -> list[dict]",
+        "_timestamp_to_seconds(ts) -> float",
+        "_format_timestamp(seconds) -> str"
+      ],
+      "vtt_cleanup_pipeline": [
+        "Strip VTT timing/positioning tags (<c>, <00:00:01.234>)",
+        "Decode HTML entities (&gt;&gt; -> >>)",
+        "Skip freeze-frame cues (duration < 0.02s)",
+        "Skip blank spacer lines after timestamps",
+        "Take only last line from multi-line auto-sub cues (line 1 is repeated previous text)",
+        "Strip >> speaker indicator prefixes",
+        "Deduplicate exact matches, substrings, and progressive reveals"
+      ]
+    },
+    {
+      "name": "SKILL.md",
+      "role": "Claude skill trigger definition",
+      "responsibilities": [
+        "Defines when Claude should auto-invoke the youtube-transcript tools",
+        "Provides workflow guidance for transcript analysis",
+        "Documents that age-restricted videos are handled automatically"
+      ]
+    }
+  ],
+  "data_flow": {
+    "normal_video": [
+      "MCP client calls tool",
+      "server.py extracts video ID",
+      "fetch_transcript() calls YouTubeTranscriptApi.fetch()",
+      "Segments formatted into standard dict",
+      "Tool returns markdown output"
+    ],
+    "age_restricted_video": [
+      "MCP client calls tool",
+      "server.py extracts video ID",
+      "YouTubeTranscriptApi.fetch() raises AgeRestricted",
+      "fetch_transcript() catches, calls fetch_transcript_ytdlp()",
+      "yt_dlp.YoutubeDL runs with cookiesfrombrowser and ignore_no_formats_error=True",
+      "VTT subtitle file written to temp directory",
+      "parse_vtt() runs full cleanup pipeline on VTT content",
+      "_deduplicate_segments() removes remaining overlaps",
+      "Returns same dict format -- tools unaware of backend switch"
+    ]
+  },
+  "design_decisions": [
+    {
+      "decision": "Use yt-dlp Python API instead of subprocess",
+      "rationale": "Subprocess exits non-zero on format resolution failures (n-parameter challenge), preventing VTT files from being written. Python API with ignore_no_formats_error=True lets subtitle downloads succeed independently."
+    },
+    {
+      "decision": "VTT format for subtitle extraction",
+      "rationale": "Most widely supported on YouTube, simpler to parse than SRT, reliable output from yt-dlp"
+    },
+    {
+      "decision": "Multi-stage VTT cleanup pipeline",
+      "rationale": "YouTube auto-generated VTT has numerous quirks (progressive reveal, freeze frames, HTML entities, speaker indicators, blank spacers) that all need handling for clean transcript output"
+    },
+    {
+      "decision": "Transparent fallback invisible to tool layer",
+      "rationale": "MCP tools return consistent format regardless of backend, reducing complexity for clients"
+    }
+  ]
+}

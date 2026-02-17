@@ -1,0 +1,114 @@
+{
+  "project": "youtube-transcript-mcp-server",
+  "generated": "2026-02-17",
+  "test_runner": "pytest 9.0.2",
+  "python_version": "3.14.2",
+  "platform": "darwin",
+  "summary": {
+    "total": 51,
+    "passed": 51,
+    "failed": 0,
+    "errors": 0,
+    "duration_seconds": 0.27,
+    "pass_rate": "100%"
+  },
+  "e2e_integration_tests": {
+    "normal_video": {
+      "video_id": "dQw4w9WgXcQ",
+      "description": "Rick Astley - Never Gonna Give You Up",
+      "backend": "youtube-transcript-api",
+      "segments": 61,
+      "result": "passed"
+    },
+    "age_restricted_video": {
+      "video_id": "OZ19WRTu6Ys",
+      "description": "Midsbusters - Key Lime Pie review (age-restricted)",
+      "backend": "yt-dlp",
+      "segments": 712,
+      "result": "passed"
+    }
+  },
+  "test_suites": [
+    {
+      "file": "tests/test_server.py",
+      "description": "Core server function tests",
+      "test_count": 17,
+      "tests": [
+        {"name": "TestExtractVideoId::test_standard_url", "status": "passed", "category": "url_parsing"},
+        {"name": "TestExtractVideoId::test_short_url", "status": "passed", "category": "url_parsing"},
+        {"name": "TestExtractVideoId::test_embed_url", "status": "passed", "category": "url_parsing"},
+        {"name": "TestExtractVideoId::test_shorts_url", "status": "passed", "category": "url_parsing"},
+        {"name": "TestExtractVideoId::test_live_url", "status": "passed", "category": "url_parsing"},
+        {"name": "TestExtractVideoId::test_raw_video_id", "status": "passed", "category": "url_parsing"},
+        {"name": "TestExtractVideoId::test_raw_id_with_spaces", "status": "passed", "category": "url_parsing"},
+        {"name": "TestExtractVideoId::test_url_with_extra_params", "status": "passed", "category": "url_parsing"},
+        {"name": "TestExtractVideoId::test_invalid_url", "status": "passed", "category": "url_parsing"},
+        {"name": "TestExtractVideoId::test_empty_string", "status": "passed", "category": "url_parsing"},
+        {"name": "TestExtractVideoId::test_too_short_id", "status": "passed", "category": "url_parsing"},
+        {"name": "TestExtractVideoId::test_too_long_id", "status": "passed", "category": "url_parsing"},
+        {"name": "TestFormatTimestamp::test_zero", "status": "passed", "category": "formatting"},
+        {"name": "TestFormatTimestamp::test_under_minute", "status": "passed", "category": "formatting"},
+        {"name": "TestFormatTimestamp::test_minutes", "status": "passed", "category": "formatting"},
+        {"name": "TestFormatTimestamp::test_one_hour", "status": "passed", "category": "formatting"},
+        {"name": "TestFormatTimestamp::test_complex", "status": "passed", "category": "formatting"}
+      ]
+    },
+    {
+      "file": "tests/test_vtt_parser.py",
+      "description": "VTT parsing, cleanup pipeline, and deduplication tests",
+      "test_count": 27,
+      "tests": [
+        {"name": "TestTimestampToSeconds::test_zero", "status": "passed", "category": "parsing"},
+        {"name": "TestTimestampToSeconds::test_seconds_only", "status": "passed", "category": "parsing"},
+        {"name": "TestTimestampToSeconds::test_minutes_and_seconds", "status": "passed", "category": "parsing"},
+        {"name": "TestTimestampToSeconds::test_hours_minutes_seconds", "status": "passed", "category": "parsing"},
+        {"name": "TestTimestampToSeconds::test_complex_timestamp", "status": "passed", "category": "parsing"},
+        {"name": "TestFormatTimestamp::test_zero", "status": "passed", "category": "formatting"},
+        {"name": "TestFormatTimestamp::test_seconds", "status": "passed", "category": "formatting"},
+        {"name": "TestFormatTimestamp::test_minutes", "status": "passed", "category": "formatting"},
+        {"name": "TestFormatTimestamp::test_hours", "status": "passed", "category": "formatting"},
+        {"name": "TestFormatTimestamp::test_just_under_hour", "status": "passed", "category": "formatting"},
+        {"name": "TestFormatTimestamp::test_exactly_one_hour", "status": "passed", "category": "formatting"},
+        {"name": "TestParseVtt::test_basic_vtt", "status": "passed", "category": "vtt_parsing"},
+        {"name": "TestParseVtt::test_vtt_with_tags", "status": "passed", "category": "vtt_parsing"},
+        {"name": "TestParseVtt::test_multiline_cue_takes_last_line", "status": "passed", "category": "vtt_parsing"},
+        {"name": "TestParseVtt::test_single_line_cue_keeps_text", "status": "passed", "category": "vtt_parsing"},
+        {"name": "TestParseVtt::test_empty_vtt", "status": "passed", "category": "vtt_parsing"},
+        {"name": "TestParseVtt::test_html_entity_decoding", "status": "passed", "category": "vtt_cleanup"},
+        {"name": "TestParseVtt::test_speaker_indicator_stripped", "status": "passed", "category": "vtt_cleanup"},
+        {"name": "TestParseVtt::test_freeze_frame_cues_skipped", "status": "passed", "category": "vtt_cleanup"},
+        {"name": "TestParseVtt::test_youtube_auto_sub_format", "status": "passed", "category": "vtt_cleanup"},
+        {"name": "TestParseVtt::test_deduplication_exact_match", "status": "passed", "category": "deduplication"},
+        {"name": "TestParseVtt::test_vtt_with_numeric_cue_ids", "status": "passed", "category": "vtt_parsing"},
+        {"name": "TestDeduplicateSegments::test_empty", "status": "passed", "category": "deduplication"},
+        {"name": "TestDeduplicateSegments::test_no_dupes", "status": "passed", "category": "deduplication"},
+        {"name": "TestDeduplicateSegments::test_exact_dupes", "status": "passed", "category": "deduplication"},
+        {"name": "TestDeduplicateSegments::test_progressive_reveal", "status": "passed", "category": "deduplication"},
+        {"name": "TestDeduplicateSegments::test_substring_skip", "status": "passed", "category": "deduplication"}
+      ]
+    },
+    {
+      "file": "tests/test_ytdlp_fallback.py",
+      "description": "yt-dlp Python API fallback integration tests (mocked)",
+      "test_count": 7,
+      "tests": [
+        {"name": "TestFetchTranscriptYtdlp::test_successful_fetch", "status": "passed", "category": "integration"},
+        {"name": "TestFetchTranscriptYtdlp::test_ytdlp_not_installed", "status": "passed", "category": "error_handling"},
+        {"name": "TestFetchTranscriptYtdlp::test_ytdlp_download_error", "status": "passed", "category": "error_handling"},
+        {"name": "TestFetchTranscriptYtdlp::test_sign_in_required_no_cookies", "status": "passed", "category": "error_handling"},
+        {"name": "TestFetchTranscriptYtdlp::test_no_vtt_file_found", "status": "passed", "category": "error_handling"},
+        {"name": "TestYtdlpOptionsConstruction::test_cookies_option_included", "status": "passed", "category": "config"},
+        {"name": "TestYtdlpOptionsConstruction::test_no_cookies_option_when_none", "status": "passed", "category": "config"}
+      ]
+    }
+  ],
+  "coverage_areas": [
+    {"area": "URL parsing", "test_count": 12, "description": "All YouTube URL formats plus edge cases"},
+    {"area": "Timestamp formatting", "test_count": 11, "description": "Seconds to MM:SS/HH:MM:SS conversion"},
+    {"area": "VTT parsing", "test_count": 6, "description": "Basic VTT, tags, multiline, empty, numeric cue IDs"},
+    {"area": "VTT cleanup pipeline", "test_count": 4, "description": "HTML entities, speaker indicators, freeze frames, YouTube auto-sub format"},
+    {"area": "Deduplication", "test_count": 6, "description": "Empty, no dupes, exact dupes, progressive reveal, substrings"},
+    {"area": "yt-dlp integration", "test_count": 7, "description": "Success path, errors (not installed, download error, sign-in required), cookie config"},
+    {"area": "E2E integration", "test_count": 2, "description": "Manual: normal video (61 segments) + age-restricted video (712 segments)"}
+  ]
+}
